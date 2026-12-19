@@ -1,0 +1,1164 @@
+# PROJECT: TASKFLOW — Enterprise-Grade Project & Team Management Platform
+
+Act as a **Principal Software Architect, Senior Android Engineer, Senior Backend Engineer, Database Architect, Security Engineer, UI/UX Designer, and DevOps Engineer**.
+
+Build a complete, production-oriented project and task management platform named **TaskFlow**, inspired by the best workflows of Microsoft Planner, Asana, Trello, Jira, and Slack.
+
+This must be a real, working software product — not a UI prototype, demo, or collection of disconnected screens.
+
+The application must have a polished Android app, a secure and scalable backend, a properly designed database, realtime collaboration, automated tests, documentation, and deployment configuration.
+
+Do not sacrifice engineering quality for speed.
+
+---
+
+# 1. TECHNOLOGY STACK
+
+## Android application
+
+- Language: Kotlin
+- UI: Jetpack Compose
+- Architecture: Clean Architecture + MVVM
+- Dependency Injection: Hilt
+- Networking: Retrofit + OkHttp
+- Asynchronous operations: Kotlin Coroutines + Flow
+- Local database: Room
+- Background operations: WorkManager
+- Navigation: Navigation Compose
+- Image loading: Coil
+- Push notifications: Firebase Cloud Messaging
+- Realtime communication: Socket.IO client
+- Serialization: Kotlin Serialization
+- Secure local storage: Android Keystore-backed encrypted storage
+- Testing: JUnit, MockK, Compose UI Testing
+
+Use modern Android development practices and maintain a clear separation between presentation, domain, and data layers.
+
+## Backend
+
+- Runtime: Node.js
+- Language: TypeScript
+- Framework: Express.js
+- API: RESTful API with versioning (`/api/v1`)
+- Realtime: Socket.IO
+- Database: PostgreSQL
+- ORM: Prisma
+- Cache and distributed coordination: Redis
+- File storage: AWS S3-compatible storage
+- Authentication: JWT access tokens + rotating refresh tokens
+- Validation: Zod
+- API documentation: Swagger / OpenAPI
+- Logging: Structured logging using Pino
+- Testing: Jest or Vitest + Supertest
+
+## Infrastructure
+
+- Docker and Docker Compose
+- Environment-based configuration
+- GitHub Actions CI/CD
+- Database migrations and seed scripts
+- Production deployment documentation
+- Health checks and structured monitoring
+
+Prefer a well-structured modular monolith initially. Keep module boundaries clean so services can be separated later if scaling requires it. Do not introduce microservices unnecessarily.
+
+---
+
+# 2. PRODUCT REQUIREMENTS
+
+Build a multi-user, multi-workspace project management system.
+
+Users must be able to create organizations or workspaces, invite team members, create projects, assign tasks, collaborate, and track progress.
+
+## A. Authentication and user accounts
+
+Implement:
+
+- User registration
+- Login and logout
+- Email verification
+- Forgot password
+- Secure password reset
+- Refresh token rotation
+- Session management
+- Logout from all devices
+- User profile
+- Profile photo upload
+- Change password
+- Account deletion
+- Optional Google OAuth sign-in
+- Authentication state persistence
+
+Security requirements:
+
+- Hash passwords using Argon2id or bcrypt with an appropriate cost.
+- Never store plain-text passwords.
+- Store refresh tokens securely and support revocation.
+- Implement access-token expiration.
+- Validate all incoming data.
+- Apply login rate limiting.
+- Prevent brute-force attacks.
+- Never expose passwords, tokens, or sensitive information in logs.
+
+## B. Organizations and workspaces
+
+Users should be able to:
+
+- Create multiple workspaces.
+- Switch between workspaces.
+- Invite members through email.
+- Accept or reject invitations.
+- Remove members.
+- Assign workspace roles.
+- View workspace members.
+- Configure workspace settings.
+- Leave a workspace.
+- Transfer workspace ownership safely.
+
+Implement workspace-level tenant isolation. A user must never access another workspace's private data without authorization.
+
+Roles:
+
+- Owner
+- Admin
+- Manager
+- Member
+- Guest
+
+Implement proper role-based access control and resource-level authorization.
+
+## C. Project management
+
+Implement:
+
+- Create projects
+- Edit projects
+- Delete or archive projects
+- Project descriptions
+- Project cover images
+- Project color and icons
+- Project start and end dates
+- Project owner
+- Project members
+- Project status
+- Project priority
+- Project progress
+- Project activity history
+
+Project statuses:
+
+- Planning
+- Active
+- On Hold
+- Completed
+- Archived
+
+Project views:
+
+1. List view
+2. Kanban board
+3. Calendar view
+4. Project overview
+
+## D. Task management
+
+Tasks are a core feature. Implement:
+
+- Create task
+- Edit task
+- Delete task
+- Assign one or multiple team members
+- Set task title and description
+- Set priority
+- Set start date
+- Set due date
+- Set status
+- Add labels and tags
+- Add subtasks
+- Add dependencies
+- Add task watchers
+- Set estimated effort
+- Track actual time spent
+- Add recurring tasks
+- Duplicate tasks
+- Archive tasks
+- Search and filter tasks
+- Sort tasks
+- Bulk update tasks
+
+Task statuses:
+
+- Backlog
+- To Do
+- In Progress
+- In Review
+- Blocked
+- Done
+
+Task priorities:
+
+- Low
+- Medium
+- High
+- Urgent
+
+Kanban functionality:
+
+- Drag and drop tasks.
+- Move tasks between columns.
+- Persist changes to the backend.
+- Handle concurrent updates safely.
+- Show optimistic UI updates with rollback on failure.
+
+Subtasks must contribute appropriately to parent-task progress.
+
+## E. Team collaboration
+
+Implement:
+
+- Task comments
+- Project discussions
+- Threaded replies
+- @mentions
+- User tagging
+- Comment editing
+- Comment deletion
+- Reactions
+- Activity feed
+- File attachments
+- Member presence
+- Team activity timeline
+
+Show who created, edited, assigned, completed, or moved a task.
+
+Maintain an audit history for important changes.
+
+## F. Realtime communication
+
+Use Socket.IO.
+
+Implement realtime events for:
+
+- New task creation
+- Task updates
+- Task assignment
+- Task status changes
+- New comments
+- @mentions
+- Member joining or leaving
+- Project updates
+- Chat messages
+- Online/offline presence
+
+Requirements:
+
+- Authenticate socket connections.
+- Authorize access to workspace and project rooms.
+- Prevent unauthorized room subscriptions.
+- Handle reconnects.
+- Avoid duplicate events.
+- Handle offline clients gracefully.
+- Use Redis adapter when multiple backend instances require shared Socket.IO state.
+- Persist important messages and events in the database.
+
+Do not rely on socket events as the only source of truth. The database remains authoritative.
+
+## G. Team chat
+
+Implement:
+
+- One-to-one messaging
+- Group conversations
+- Project-specific channels
+- Message history
+- Realtime message delivery
+- Read receipts
+- Typing indicators
+- Message editing
+- Message deletion
+- File and image attachments
+- Message search
+- Unread message counts
+- Notification preferences
+
+Chat history must persist across sessions and devices.
+
+## H. File management
+
+Implement:
+
+- Upload files
+- Download files
+- Attach files to tasks
+- Attach files to comments
+- Attach files to projects
+- Preview supported file formats
+- File metadata
+- File size limits
+- File type validation
+- File deletion
+- Access-controlled downloads
+
+Use signed URLs for private object storage.
+
+Validate uploaded content, enforce upload limits, and prevent unauthorized access. Do not expose private storage buckets publicly.
+
+## I. Notifications
+
+Implement in-app and push notifications.
+
+Notification events:
+
+- Task assigned
+- Task due soon
+- Task overdue
+- Mention received
+- Comment received
+- Project invitation
+- Workspace invitation
+- Task status changed
+- Task completed
+- New chat message
+
+Requirements:
+
+- Firebase Cloud Messaging integration.
+- Notification history.
+- Read/unread state.
+- Mark all as read.
+- Notification preferences.
+- Deep links to relevant screens.
+- Avoid duplicate notifications.
+- Handle expired or invalid device tokens.
+
+Use a reliable background job mechanism for scheduled and retryable notification delivery.
+
+## J. Dashboard and analytics
+
+Create a professional dashboard containing:
+
+- My tasks
+- Tasks assigned to me
+- Tasks created by me
+- Upcoming deadlines
+- Overdue tasks
+- Completed tasks
+- Active projects
+- Project progress
+- Team workload
+- Task distribution by status
+- Task distribution by priority
+- Recent activity
+
+Include date filters and workspace/project filters.
+
+Charts must display real backend data. Never use hardcoded demo statistics in production screens.
+
+---
+
+# 3. ANDROID UI/UX DESIGN REQUIREMENTS
+
+Design a premium, modern, enterprise-grade Android application.
+
+The interface should feel polished, intuitive, fast, and consistent.
+
+Design inspiration:
+
+- Linear
+- Notion
+- Asana
+- Microsoft Planner
+- Material 3
+
+Do not copy their branding or exact interface.
+
+## Design system
+
+Create a reusable design system with:
+
+- Consistent spacing scale
+- Typography system
+- Color palette
+- Light theme
+- Dark theme
+- Material 3 components
+- Reusable buttons
+- Reusable text fields
+- Cards
+- Dialogs
+- Bottom sheets
+- Loading indicators
+- Empty states
+- Error states
+- Snackbar messages
+- Consistent icons
+- Accessible color contrast
+
+Use subtle animations and transitions. Avoid excessive decoration, unnecessary gradients, and clutter.
+
+Support different Android screen sizes and accessibility settings.
+
+## Required screens
+
+1. Splash screen
+2. Onboarding
+3. Login
+4. Registration
+5. Forgot password
+6. Email verification
+7. Main dashboard
+8. Workspace selection
+9. Workspace creation
+10. Workspace members
+11. Invite member
+12. Project list
+13. Create project
+14. Project details
+15. Kanban board
+16. Task list
+17. Calendar
+18. Create task
+19. Task details
+20. Edit task
+21. Subtasks
+22. Comments and activity
+23. Team chat
+24. Chat conversation
+25. Notifications
+26. Global search
+27. User profile
+28. Settings
+29. Notification preferences
+30. Workspace settings
+31. File attachment viewer
+
+Navigation should be intuitive. Use a suitable combination of navigation drawer, bottom navigation, tabs, and contextual navigation.
+
+Important:
+
+- Every visible button must perform its intended action.
+- Every form must have validation.
+- Show loading states during network operations.
+- Show useful error messages.
+- Handle empty data gracefully.
+- Support pagination or lazy loading where appropriate.
+- Prevent accidental destructive actions through confirmation dialogs.
+- Ensure that the UI does not freeze during network operations.
+
+Do not create screens that only look functional. Connect every feature to real application logic and backend APIs.
+
+---
+
+# 4. SYSTEM ARCHITECTURE
+
+Design the system with clear module boundaries.
+
+## Android architecture
+
+Use this structure as a starting point:
+
+app/
+core/
+  common/
+  designsystem/
+  network/
+  database/
+  security/
+  navigation/
+  notifications/
+feature/
+  auth/
+  dashboard/
+  workspace/
+  project/
+  task/
+  calendar/
+  chat/
+  notifications/
+  profile/
+  settings/
+domain/
+data/
+
+Use:
+
+- ViewModels
+- Use cases
+- Repository interfaces
+- Repository implementations
+- DTOs
+- Domain models
+- UI state classes
+- Sealed UI events
+- Result/error handling
+- Dependency injection
+
+Keep business logic out of Composable functions.
+
+## Backend architecture
+
+Use a modular structure:
+
+src/
+  config/
+  common/
+  middleware/
+  modules/
+    auth/
+    users/
+    workspaces/
+    invitations/
+    members/
+    projects/
+    tasks/
+    comments/
+    attachments/
+    chat/
+    notifications/
+    analytics/
+  database/
+  jobs/
+  realtime/
+  storage/
+  utils/
+  app.ts
+  server.ts
+
+Each module should have clear responsibilities:
+
+- Routes
+- Controllers
+- Services
+- Repositories
+- Validators
+- Types
+- Tests
+
+Keep controllers thin. Put business logic in services. Keep database access behind repository boundaries where useful.
+
+---
+
+# 5. DATABASE DESIGN
+
+Use PostgreSQL with Prisma.
+
+Design a normalized, relational schema with appropriate indexes, constraints, and foreign keys.
+
+Include entities such as:
+
+- User
+- UserProfile
+- RefreshToken
+- DeviceToken
+- Workspace
+- WorkspaceMember
+- WorkspaceInvitation
+- Project
+- ProjectMember
+- Task
+- TaskAssignee
+- TaskLabel
+- Label
+- Subtask or hierarchical Task relationship
+- TaskDependency
+- TaskWatcher
+- TaskComment
+- CommentReaction
+- Attachment
+- ActivityLog
+- Conversation
+- ConversationMember
+- Message
+- MessageReadReceipt
+- Notification
+- NotificationPreference
+- AuditLog
+
+Define:
+
+- Primary keys
+- Foreign keys
+- Unique constraints
+- Appropriate indexes
+- Created and updated timestamps
+- Soft deletion where justified
+- Cascading behavior carefully
+- Tenant ownership relationships
+
+Use transactions for operations that must succeed or fail together.
+
+Consider cursor-based pagination for large activity feeds, messages, and task lists.
+
+Prevent duplicate memberships, invitations, and assignments.
+
+Create Prisma migrations and realistic seed data.
+
+Document the major database relationships.
+
+---
+
+# 6. SECURITY ENGINEERING
+
+Security is a mandatory requirement, not an optional improvement.
+
+Implement:
+
+- Authentication and authorization
+- Role-based access control
+- Resource-level access checks
+- Workspace tenant isolation
+- Secure password hashing
+- Refresh token rotation and revocation
+- Request validation
+- SQL injection prevention through safe ORM usage
+- XSS protection where applicable
+- CSRF protection where applicable
+- CORS allowlist
+- Helmet security headers
+- Rate limiting
+- Brute-force protection
+- Secure file upload validation
+- Signed private file URLs
+- Secrets through environment variables
+- Sensitive-data redaction in logs
+- Safe error responses
+- Input size limits
+- Request timeouts
+- Audit logging
+- Dependency vulnerability checks
+
+For every protected endpoint, verify that the authenticated user is allowed to access the requested resource.
+
+Never trust a workspace ID, project ID, task ID, or user ID supplied by the client without checking authorization.
+
+Prevent IDOR vulnerabilities.
+
+Never commit real API keys, passwords, signing secrets, Firebase service credentials, or database credentials.
+
+Provide `.env.example` with placeholders only.
+
+Create a `SECURITY.md` file describing security assumptions, protections, and remaining risks.
+
+---
+
+# 7. API DESIGN
+
+Create versioned REST APIs.
+
+Examples:
+
+Authentication:
+- POST /api/v1/auth/register
+- POST /api/v1/auth/login
+- POST /api/v1/auth/refresh
+- POST /api/v1/auth/logout
+- POST /api/v1/auth/forgot-password
+- POST /api/v1/auth/reset-password
+
+Workspaces:
+- GET /api/v1/workspaces
+- POST /api/v1/workspaces
+- GET /api/v1/workspaces/:workspaceId
+- PATCH /api/v1/workspaces/:workspaceId
+- DELETE /api/v1/workspaces/:workspaceId
+
+Projects:
+- GET /api/v1/workspaces/:workspaceId/projects
+- POST /api/v1/workspaces/:workspaceId/projects
+- GET /api/v1/projects/:projectId
+- PATCH /api/v1/projects/:projectId
+- DELETE /api/v1/projects/:projectId
+
+Tasks:
+- GET /api/v1/projects/:projectId/tasks
+- POST /api/v1/projects/:projectId/tasks
+- GET /api/v1/tasks/:taskId
+- PATCH /api/v1/tasks/:taskId
+- DELETE /api/v1/tasks/:taskId
+- POST /api/v1/tasks/:taskId/assignees
+- POST /api/v1/tasks/:taskId/comments
+- POST /api/v1/tasks/:taskId/attachments
+
+Also design APIs for chat, notifications, invitations, analytics, and search.
+
+These are initial examples, not a complete API specification. Add all necessary endpoints.
+
+API requirements:
+
+- Consistent response format
+- Consistent error format
+- HTTP status codes used correctly
+- Pagination
+- Filtering
+- Sorting
+- Search
+- Validation
+- Authentication middleware
+- Authorization middleware
+- Swagger documentation
+
+Avoid exposing internal database errors to clients.
+
+---
+
+# 8. PERFORMANCE AND SCALABILITY
+
+Implement engineering practices that support future growth:
+
+- Database indexing
+- Efficient Prisma queries
+- Pagination
+- Redis caching where appropriate
+- Connection pooling
+- Background jobs
+- Efficient file storage
+- Lazy loading in Android
+- Local Room caching
+- Optimistic UI updates where appropriate
+- Network retry policies with bounded retries
+- Request deduplication where appropriate
+- Socket reconnection handling
+- Efficient image loading
+- Avoid N+1 database queries
+
+Design for horizontal backend scaling.
+
+Do not add caching or complexity where it creates consistency problems without a clear benefit.
+
+Document expected bottlenecks and possible scaling strategies.
+
+---
+
+# 9. OFFLINE AND RELIABILITY
+
+The Android application should handle unstable internet connections.
+
+Implement:
+
+- Local caching for relevant data.
+- Offline access to previously loaded information.
+- Clear online/offline indicators.
+- Retry failed requests appropriately.
+- Queue supported offline changes.
+- Synchronize pending changes when connectivity returns.
+- Handle conflicting updates explicitly.
+- Show users when a change has not yet synchronized.
+
+Do not silently discard user changes.
+
+Use WorkManager for appropriate background synchronization tasks.
+
+---
+
+# 10. TESTING AND QUALITY ASSURANCE
+
+Create meaningful automated tests.
+
+Backend:
+
+- Unit tests
+- Integration tests
+- API tests
+- Authentication tests                 Authorization tests
+
+Workspace isolation tests
+
+Task workflow tests
+
+File upload tests
+
+Realtime authorization tests
+
+Android:
+
+ViewModel tests
+
+Repository tests
+
+Use-case tests
+
+Compose UI tests
+
+Navigation tests
+
+Authentication flow tests
+
+Error-state tests
+
+Important security test cases:
+
+User A cannot access User B's private workspace.
+
+A normal member cannot perform owner-only actions.
+
+Expired access tokens are rejected.
+
+Revoked refresh tokens cannot be reused.
+
+Unauthorized users cannot download private attachments.
+
+Users cannot subscribe to another workspace's Socket.IO rooms.
+
+Invalid input cannot bypass validation.
+
+Concurrent task updates do not silently overwrite important changes.
+
+Set up CI to run formatting, linting, tests, and build checks.
+
+Do not claim tests pass unless they have actually been executed.
+
+11. DEVOPS AND DEPLOYMENT
+
+Create:
+
+Dockerfile for backend
+
+Docker Compose for local development
+
+PostgreSQL service
+
+Redis service
+
+Environment configuration
+
+Database migration commands
+
+Database seed commands
+
+Health check endpoints
+
+GitHub Actions workflow
+
+Production deployment guide
+
+Backup and restore documentation
+
+Logging and monitoring guidance
+
+Provide instructions for deploying:
+
+Backend API
+
+PostgreSQL database
+
+Redis
+
+Object storage
+
+Android application
+
+Use separate development, staging, and production configurations.
+
+Do not hardcode production credentials.
+
+12. DOCUMENTATION
+
+Create the following documentation:
+
+README.md
+
+ARCHITECTURE.md
+
+DATABASE_DESIGN.md
+
+API_DOCUMENTATION.md
+
+SECURITY.md
+
+DEPLOYMENT.md
+
+DEVELOPMENT_SETUP.md
+
+TESTING.md
+
+CONTRIBUTING.md
+
+README must explain:
+
+Product overview
+
+Features
+
+Technology stack
+
+Architecture
+
+Prerequisites
+
+Setup instructions
+
+Environment variables
+
+Database setup
+
+How to run the backend
+
+How to run the Android app
+
+How to execute tests
+
+Also create a system architecture diagram using Mermaid.
+
+13. IMPLEMENTATION STRATEGY
+
+Do not generate the entire project in one uncontrolled code-generation step.
+
+Work in the following phases:
+
+Phase 1 — Requirements and architecture
+
+Analyze all requirements.
+
+Identify missing decisions and technical risks.
+
+Define system boundaries.
+
+Design database relationships.
+
+Design API contracts.
+
+Define security model.
+
+Create architecture diagrams.
+
+Create a detailed implementation plan.
+
+Deliver architecture documentation before implementation.
+
+Phase 2 — Project foundation
+
+Set up Android project.
+
+Set up TypeScript + Express backend.
+
+Configure PostgreSQL and Prisma.
+
+Configure Redis.
+
+Configure Docker Compose.
+
+Add environment configuration.
+
+Add linting and formatting.
+
+Set up automated testing.
+
+Ensure both applications build successfully.
+
+Phase 3 — Authentication and workspace foundation
+
+Implement authentication.
+
+Implement user profiles.
+
+Implement workspaces.
+
+Implement invitations.
+
+Implement roles and permissions.
+
+Add authorization tests.
+
+Phase 4 — Projects and tasks
+
+Implement project CRUD.
+
+Implement task CRUD.
+
+Implement assignments.
+
+Implement labels, subtasks, deadlines, and dependencies.
+
+Implement Kanban board.
+
+Implement filters and search.
+
+Phase 5 — Collaboration and realtime
+
+Implement comments.
+
+Implement activity history.
+
+Implement chat.
+
+Implement Socket.IO.
+
+Implement presence.
+
+Implement push notifications.
+
+Phase 6 — Files and analytics
+
+Implement secure file uploads.
+
+Implement attachments.
+
+Implement dashboard.
+
+Implement analytics.
+
+Connect all UI components to real backend data.
+
+Phase 7 — Quality and reliability
+
+Add offline support.
+
+Add synchronization.
+
+Add performance improvements.
+
+Add comprehensive tests.
+
+Perform security review.
+
+Fix discovered bugs.
+
+Phase 8 — Deployment and final polish
+
+Complete documentation.
+
+Configure CI/CD.
+
+Prepare production deployment.
+
+Test critical end-to-end workflows.
+
+Verify Android and backend builds.
+
+Prepare a release checklist.
+
+14. STRICT ENGINEERING RULES
+
+Follow these rules throughout development:
+
+Do not create fake functionality.
+
+Do not use hardcoded values for real user data.
+
+Do not leave important buttons without working actions.
+
+Do not leave core features as TODO comments.
+
+Do not expose secrets.
+
+Do not skip authorization checks.
+
+Do not put all backend logic in one file.
+
+Do not put business logic inside Composable functions.
+
+Do not duplicate business logic across Android and backend unnecessarily.
+
+Do not ignore loading, error, and empty states.
+
+Do not ignore database migrations.
+
+Do not claim a feature is complete without verifying it.
+
+Do not hide build errors.
+
+Do not silently replace a failed implementation with mock data.
+
+Keep code readable, maintainable, typed, and documented.
+
+Use consistent naming conventions.
+
+Keep dependencies updated and avoid unnecessary libraries.
+
+Make sensible engineering decisions and document them.
+
+Preserve existing working code when adding features.
+
+Never mark a phase complete until its acceptance criteria are verified.
+
+If a third-party integration requires credentials, implement its integration properly, provide environment-variable placeholders, and document how to configure it. Never fabricate credentials or claim that an unconfigured external service is working.
+
+If the project becomes too large for one execution, stop at a clean checkpoint, document completed work and remaining work, and continue from that checkpoint. Do not discard working code to restart.
+
+15. DEFINITION OF DONE
+
+The project is considered complete only when:
+
+Android application builds successfully.
+
+Backend builds and starts successfully.
+
+Database migrations run successfully.
+
+Authentication works end-to-end.
+
+Workspace permissions work correctly.
+
+Users can create projects and tasks.
+
+Tasks can be assigned, updated, and completed.
+
+Kanban operations persist to the database.
+
+Comments and activity history work.
+
+Realtime collaboration works.
+
+Notifications work when properly configured.
+
+File uploads and downloads are protected.
+
+Dashboard uses real data.
+
+Critical security tests pass.
+
+Core automated tests pass.
+
+No critical buttons are non-functional.
+
+No core workflow depends on mock data.
+
+Documentation is complete.
+
+Docker-based local setup works.
+
+Deployment instructions are verified.
+
+16. FIRST ACTION — START NOW
+
+Before writing application code:
+
+Inspect the current project directory and existing files.
+
+Determine whether an Android project or backend already exists.
+
+Do not overwrite existing working code.
+
+Produce the system architecture.
+
+Produce the database schema design.
+
+Produce the API module plan.
+
+Produce the Android module plan.
+
+Produce a security threat model.
+
+Create a phased implementation checklist.
+
+Identify any missing credentials or external service dependencies.
+
+Then begin Phase 2 and continue phase by phase.
+
+After each phase, report:
+
+What was implemented
+
+Files and modules created
+
+Important engineering decisions
+
+Commands executed
+
+Build and test results
+
+Known issues
+
+Remaining tasks
+
+Final objective: Deliver TaskFlow as a genuinely functional, secure, maintainable, scalable, professional Android + Node.js product that demonstrates real-world software engineering standards and is suitable for a serious developer portfolio or future startup.

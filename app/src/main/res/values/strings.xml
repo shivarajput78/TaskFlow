@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">TaskFlow</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_projects">Projects</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_more">More</string>
+    <string name="offline_banner_text">Offline mode — pending changes will sync automatically</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="error_network">Cannot reach TaskFlow server. Check your network or Server URL in Settings.</string>
+</resources>
